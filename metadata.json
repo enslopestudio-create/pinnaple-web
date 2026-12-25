@@ -1,0 +1,6 @@
+{
+  "name": "pinapple.company",
+  "description": "Official minimalist website and documentation hub for pinnaple-dev, makers of Javator and the JTAR archive tool.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
