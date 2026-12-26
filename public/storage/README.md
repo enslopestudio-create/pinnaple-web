@@ -1,21 +1,17 @@
 # Installer Storage Folder
 
-Place the Windows installer executable inside this folder with the exact filename:
+Place the Windows installer executables inside this folder with the exact filenames below:
 
-```
-JavaTor_installer_windows_stable_x86_64.exe
-```
+1. Standard Javator installer:
+   ```
+   public/storage/javator-setup.exe
+   ```
+   Served at: `/storage/javator-setup.exe`
 
-Full project path:
+2. Enterprise Javator installer (unlocked by a valid registered Enterprise code):
+   ```
+   public/storage/javator-enterprise-setup.exe
+   ```
+   Served at: `/storage/javator-enterprise-setup.exe`
 
-```
-public/storage/JavaTor_installer_windows_stable_x86_64.exe
-```
-
-When built with Vite and deployed to Vercel, the file is served directly at:
-
-```
-/storage/JavaTor_installer_windows_stable_x86_64.exe
-```
-
-The "Download Javator for Windows" button on the Documentation & Downloads page links directly to this path.
+Both files are served with `Content-Disposition: attachment` headers on Vercel and in the local server.

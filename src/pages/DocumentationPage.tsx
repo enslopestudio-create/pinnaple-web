@@ -1,21 +1,27 @@
 import { useState } from 'react';
 import { Check, Copy, Download, Info } from 'lucide-react';
 import { BrandImage } from '../components/BrandImage';
-import { ASSETS, COPY, INSTALLER, INSTALL_STEPS } from '../lib/site';
+import { trackEvent } from '../lib/analytics';
+import { ASSETS, COPY, ENTERPRISE_INSTALLER, INSTALLER, INSTALL_STEPS, type PageRoute } from '../lib/site';
+
+interface DocumentationPageProps {
+  onNavigate?: (route: PageRoute, sectionId?: string) => void;
+}
 
 const TOC_ITEMS = [
   { id: 'overview', label: 'Overview' },
   { id: 'downloads', label: 'Downloads' },
   { id: 'installation', label: 'Installation Guide' },
+  { id: 'enterprise', label: 'Javator Enterprise' },
   { id: 'jtar', label: 'JTAR Archive' },
   { id: 'storage-path', label: 'Deployment Storage' },
 ] as const;
 
 type DownloadState = 'idle' | 'checking' | 'started' | 'missing';
 
-export function DocumentationPage() {
+export function DocumentationPage({ onNavigate }: DocumentationPageProps) {
   const [downloadState, setDownloadState] = useState<DownloadState>('idle');
-  const [copiedPath, setCopiedPath] = useState(false);
+  const [copiedPath, setCopiedPath] = useState<string | null>(null);
 
   const handleDownload = async () => {
     setDownloadState('checking');
@@ -23,11 +29,12 @@ export function DocumentationPage() {
       const response = await fetch(INSTALLER.downloadUrl, { method: 'HEAD' });
       const contentType = response.headers.get('content-type') || '';
 
-      // If Vercel or Vite returns 404 or an HTML SPA fallback, inform the user clearly
       if (!response.ok || contentType.includes('text/html')) {
         setDownloadState('missing');
         return;
       }
+
+      void trackEvent('download_standard', '/documentation');
 
       const link = document.createElement('a');
       link.href = INSTALLER.downloadUrl;
@@ -41,13 +48,13 @@ export function DocumentationPage() {
     }
   };
 
-  const handleCopyPath = async () => {
+  const handleCopyPath = async (value: string) => {
     try {
-      await navigator.clipboard.writeText(INSTALLER.storagePath);
-      setCopiedPath(true);
-      window.setTimeout(() => setCopiedPath(false), 2000);
+      await navigator.clipboard.writeText(value);
+      setCopiedPath(value);
+      window.setTimeout(() => setCopiedPath((prev) => (prev === value ? null : prev)), 2000);
     } catch {
-      setCopiedPath(false);
+      setCopiedPath(null);
     }
   };
 
@@ -224,6 +231,46 @@ export function DocumentationPage() {
             </ol>
           </section>
 
+          {/* Javator Enterprise Section */}
+          <section
+            id="enterprise"
+            className="scroll-mt-24 border-t border-neutral-200 py-14"
+          >
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+              <BrandImage
+                src={ASSETS.javatorEnterpriseLogo}
+                alt="Javator Enterprise logo"
+                fallbackLabel="Enterprise"
+                accent="purple"
+                className="h-24 w-24 object-contain mix-blend-multiply shrink-0"
+              />
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-neutral-900">
+                  Javator Enterprise
+                </h2>
+                <p className="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-neutral-600">
+                  {COPY.whatIsEnterprise}
+                </p>
+                <p className="mt-3 text-sm text-neutral-500">
+                  Registered customers can unlock <span className="font-mono text-xs text-neutral-800">{ENTERPRISE_INSTALLER.filename}</span> from the{' '}
+                  <a
+                    href="/enterprise"
+                    onClick={(e) => {
+                      if (onNavigate) {
+                        e.preventDefault();
+                        onNavigate('/enterprise');
+                      }
+                    }}
+                    className="font-medium text-purple-800 underline decoration-purple-300 underline-offset-4 hover:text-purple-950"
+                  >
+                    Enterprise Code
+                  </a>{' '}
+                  page.
+                </p>
+              </div>
+            </div>
+          </section>
+
           {/* JTAR Archive Section */}
           <section
             id="jtar"
@@ -257,39 +304,43 @@ export function DocumentationPage() {
               Deployment Storage (Vercel)
             </h2>
             <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-neutral-600">
-              A dedicated static folder has been configured at{' '}
-              <span className="font-mono text-xs text-neutral-900">public/storage/</span>.
-              Place your installer file at the exact path below before deploying to Vercel:
+              Place both Windows installer executables inside{' '}
+              <span className="font-mono text-xs text-neutral-900">public/storage/</span>{' '}
+              at the exact paths below:
             </p>
 
-            <div className="mt-4 flex flex-col gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <code className="break-all font-mono text-xs text-neutral-900 sm:text-[13px]">
-                {INSTALLER.storagePath}
-              </code>
-              <button
-                type="button"
-                onClick={() => void handleCopyPath()}
-                className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 transition-colors duration-150 hover:bg-neutral-100 whitespace-nowrap shrink-0"
-              >
-                {copiedPath ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy path</span>
-                  </>
-                )}
-              </button>
+            <div className="mt-4 space-y-3">
+              {[INSTALLER.storagePath, ENTERPRISE_INSTALLER.storagePath].map((storagePath) => {
+                const isCopied = copiedPath === storagePath;
+                return (
+                  <div
+                    key={storagePath}
+                    className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <code className="break-all font-mono text-xs text-neutral-900 sm:text-[13px]">
+                      {storagePath}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyPath(storagePath)}
+                      className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 transition-colors duration-150 hover:bg-neutral-100 whitespace-nowrap shrink-0"
+                    >
+                      {isCopied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copy path</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
-
-            <p className="mt-3 max-w-[65ch] text-xs leading-relaxed text-neutral-500">
-              Vercel serves files inside <span className="font-mono">public/storage/</span> at{' '}
-              <span className="font-mono">{INSTALLER.downloadUrl}</span> with download headers preconfigured in{' '}
-              <span className="font-mono">vercel.json</span>.
-            </p>
           </section>
         </div>
       </div>

@@ -1,0 +1,120 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Primitives ----------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'markidsbrothers@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidEnterpriseCode(data, codeId) {
+      return data.keys().hasAll(['code', 'label', 'notes', 'active', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'label', 'notes', 'active', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.code is string
+        && data.code.size() >= 6
+        && data.code.size() <= 64
+        && data.code.matches('^entp-[a-z0-9\\-]+$')
+        && data.code == codeId
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 100
+        && data.notes is string
+        && data.notes.size() <= 300
+        && data.active is bool
+        && data.createdBy is string
+        && data.createdBy.size() >= 1
+        && data.createdBy.size() <= 128
+        && data.createdBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll(['eventType', 'page', 'createdAt'])
+        && data.keys().hasOnly(['eventType', 'page', 'createdAt'])
+        && data.eventType is string
+        && data.eventType.size() <= 40
+        && data.eventType in ['page_view', 'download_standard', 'download_enterprise', 'enterprise_unlock']
+        && data.page is string
+        && data.page.size() <= 40
+        && data.page in ['/', '/what-is-javator', '/documentation', '/enterprise']
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // ---------- Enterprise Codes ----------
+    match /enterpriseCodes/{codeId} {
+      // Single-doc get allowed for exact license validation;
+      // list enumeration is strictly restricted to verified admins.
+      allow get: if isValidId(codeId) && codeId.size() >= 6 && codeId.size() <= 64 && codeId.matches('^[a-zA-Z0-9\\-]+$');
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(codeId)
+        && isValidEnterpriseCode(incoming(), codeId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(codeId)
+        && isValidEnterpriseCode(incoming(), codeId)
+        && incoming().code == existing().code
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['active', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['label', 'notes', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['active', 'label', 'notes', 'updatedAt'])
+        );
+
+      allow delete: if isAdmin() && isValidId(codeId);
+    }
+
+    // ---------- Analytics Events (anonymous, append-only) ----------
+    match /analyticsEvents/{eventId} {
+      allow get: if isAdmin() && isValidId(eventId);
+      allow list: if isAdmin();
+      allow create: if isValidId(eventId) && isValidAnalyticsEvent(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // ---------- Admin Allowlist (out-of-band managed) ----------
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isAdmin();
+      allow list, create, update, delete: if false;
+    }
+  }
+}

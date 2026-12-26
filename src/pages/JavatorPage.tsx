@@ -119,8 +119,46 @@ export function JavatorPage({ onNavigate }: JavatorPageProps) {
         </div>
       </section>
 
-      {/* JTAR Companion Archive Section */}
-      <section className="mx-auto max-w-[1160px] px-6 py-20 lg:px-8 lg:py-24">
+      {/* Companion Ecosystem: Enterprise & JTAR */}
+      <section className="mx-auto max-w-[1160px] space-y-6 px-6 py-20 lg:px-8 lg:py-24">
+        <div className="grid grid-cols-1 items-center gap-10 rounded-2xl border border-neutral-200 bg-white p-8 sm:p-10 md:grid-cols-12">
+          <div className="flex justify-start md:col-span-3 md:justify-center">
+            <BrandImage
+              src={ASSETS.javatorEnterpriseLogo}
+              alt="Javator Enterprise logo"
+              fallbackLabel="Enterprise"
+              accent="purple"
+              className="h-28 w-28 object-contain mix-blend-multiply sm:h-32 sm:w-32"
+            />
+          </div>
+
+          <div className="md:col-span-9">
+            <p className="text-sm font-medium text-purple-800">
+              Enterprise edition
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-neutral-900">
+              Javator Enterprise
+            </h2>
+            <p className="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-neutral-600">
+              {COPY.whatIsEnterprise}
+            </p>
+
+            <div className="mt-6">
+              <a
+                href="/enterprise"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/enterprise');
+                }}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-purple-800 underline decoration-purple-300 underline-offset-4 transition-colors duration-150 hover:text-purple-950"
+              >
+                <span>Enter Enterprise Code</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 items-center gap-10 rounded-2xl border border-neutral-200 bg-white p-8 sm:p-10 md:grid-cols-12">
           <div className="flex justify-start md:col-span-3 md:justify-center">
             <BrandImage

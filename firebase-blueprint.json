@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "EnterpriseCode": {
+      "title": "EnterpriseCode",
+      "description": "Registered license code granting access to the Javator Enterprise installer download page.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9\\-]+$",
+          "description": "Enterprise license code (e.g. entp-<code>) matching the document ID."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Customer or organization label for this license code."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional internal notes for the administrator."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the license code is currently valid for Enterprise downloads."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified administrator who generated the code."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the code was generated."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the code was last updated."
+        }
+      },
+      "required": ["code", "label", "notes", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Anonymous site visit or download click event stored without PII.",
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "type": "string",
+          "enum": ["page_view", "download_standard", "download_enterprise", "enterprise_unlock"],
+          "description": "Type of tracked user interaction."
+        },
+        "page": {
+          "type": "string",
+          "enum": ["/", "/what-is-javator", "/documentation", "/enterprise"],
+          "description": "Public route path where the event occurred."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the event was recorded."
+        }
+      },
+      "required": ["eventType", "page", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Allowlisted administrator UID record managed out-of-band.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrator role designation."
+        }
+      },
+      "required": ["uid", "role"]
+    }
+  },
+  "firestore": {
+    "/enterpriseCodes/{codeId}": {
+      "schema": { "$ref": "#/entities/EnterpriseCode" },
+      "description": "Stores high-entropy Enterprise license codes. Single-doc get is open for license validation; list and writes are strictly admin-only."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Append-only anonymous event log for page views and download clicks. Public create with strict schema; reads/deletes strictly admin-only."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Read-only admin membership documents used as a secondary RBAC source of truth."
+    }
+  }
+}
