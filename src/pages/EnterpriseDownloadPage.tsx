@@ -272,7 +272,7 @@ export function EnterpriseDownloadPage({
               <span className="font-mono text-xs text-neutral-900">{ENTERPRISE_INSTALLER.filename}</span>{' '}
               inside{' '}
               <span className="font-mono text-xs text-neutral-900">public/storage/</span>{' '}
-              before deploying to Vercel so this button downloads it directly.
+              before deploying to Cloudflare Pages so this button downloads it directly.
             </p>
           </div>
         )}

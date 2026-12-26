@@ -14,4 +14,4 @@ Place the Windows installer executables inside this folder with the exact filena
    ```
    Served at: `/storage/javator-enterprise-setup.exe`
 
-Both files are served with `Content-Disposition: attachment` headers on Vercel and in the local server.
+Both files are served with `Content-Disposition: attachment` headers on Cloudflare Pages and in the local server.

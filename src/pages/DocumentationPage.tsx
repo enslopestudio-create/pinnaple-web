@@ -189,7 +189,7 @@ export function DocumentationPage({ onNavigate }: DocumentationPageProps) {
                     <span className="font-mono text-xs text-neutral-900">{INSTALLER.filename}</span>{' '}
                     inside{' '}
                     <span className="font-mono text-xs text-neutral-900">public/storage/</span>{' '}
-                    before deploying to Vercel so this button downloads it directly.
+                    before deploying to Cloudflare Pages so this button downloads it directly.
                   </p>
                 </div>
               )}
@@ -301,7 +301,7 @@ export function DocumentationPage({ onNavigate }: DocumentationPageProps) {
             className="scroll-mt-24 border-t border-neutral-200 py-14"
           >
             <h2 className="font-display text-xl font-bold tracking-tight text-neutral-900">
-              Deployment Storage (Vercel)
+              Deployment Storage (Cloudflare Pages)
             </h2>
             <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-neutral-600">
               Place both Windows installer executables inside{' '}
