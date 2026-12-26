@@ -1,17 +1,27 @@
 import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-interface VercelRequest extends IncomingMessage {
+interface RequestWithBody extends IncomingMessage {
   body?: unknown;
   method?: string;
 }
 
-interface VercelResponse extends ServerResponse {
-  status: (code: number) => VercelResponse;
-  json: (payload: unknown) => void;
+const TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
+
+function sendJson(res: ServerResponse, statusCode: number, payload: unknown): void {
+  res.statusCode = statusCode;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.end(JSON.stringify(payload));
 }
 
-const TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
+function normalizeSecret(raw: string | undefined): string {
+  return (raw || '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .trim();
+}
 
 function constantTimeEquals(a: string, b: string): boolean {
   const hashA = crypto.createHash('sha256').update(a, 'utf8').digest();
@@ -20,7 +30,7 @@ function constantTimeEquals(a: string, b: string): boolean {
 }
 
 function getSigningSecret(): string {
-  const envSecret = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PIN || '';
+  const envSecret = normalizeSecret(process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PIN);
   if (envSecret) {
     return crypto.createHash('sha256').update(envSecret, 'utf8').digest('hex');
   }
@@ -38,7 +48,7 @@ function issueSessionToken(): { token: string; expiresAt: number } {
   return { token: `${payload}.${signature}`, expiresAt };
 }
 
-async function readJsonBody(req: VercelRequest): Promise<unknown> {
+async function readJsonBody(req: RequestWithBody): Promise<unknown> {
   if (req.body && typeof req.body === 'object') {
     return req.body;
   }
@@ -71,19 +81,16 @@ async function readJsonBody(req: VercelRequest): Promise<unknown> {
   });
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-
+export default async function handler(req: RequestWithBody, res: ServerResponse): Promise<void> {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
-    res.status(405).json({ valid: false });
+    sendJson(res, 405, { valid: false });
     return;
   }
 
-  const configuredPin = (process.env.ADMIN_PIN || '').trim();
+  const configuredPin = normalizeSecret(process.env.ADMIN_PIN);
   if (!configuredPin) {
-    res.status(503).json({
+    sendJson(res, 503, {
       valid: false,
       error: 'ADMIN_PIN is not configured on the server.',
     });
@@ -97,15 +104,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       : '';
 
   if (!pin || pin.length > 32 || !/^[0-9]+$/.test(pin)) {
-    res.status(401).json({ valid: false, error: 'Invalid administrator PIN.' });
+    sendJson(res, 401, { valid: false, error: 'Invalid administrator PIN.' });
     return;
   }
 
   if (!constantTimeEquals(pin, configuredPin)) {
-    res.status(401).json({ valid: false, error: 'Invalid administrator PIN.' });
+    sendJson(res, 401, { valid: false, error: 'Invalid administrator PIN.' });
     return;
   }
 
   const { token, expiresAt } = issueSessionToken();
-  res.status(200).json({ valid: true, token, expiresAt });
+  sendJson(res, 200, { valid: true, token, expiresAt });
 }

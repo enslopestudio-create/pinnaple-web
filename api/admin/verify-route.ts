@@ -1,14 +1,25 @@
 import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-interface VercelRequest extends IncomingMessage {
+interface RequestWithBody extends IncomingMessage {
   body?: unknown;
   method?: string;
 }
 
-interface VercelResponse extends ServerResponse {
-  status: (code: number) => VercelResponse;
-  json: (payload: unknown) => void;
+function sendJson(res: ServerResponse, statusCode: number, payload: unknown): void {
+  res.statusCode = statusCode;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.end(JSON.stringify(payload));
+}
+
+function normalizeSecret(raw: string | undefined): string {
+  return (raw || '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .replace(/^\/+|\/+$/g, '')
+    .trim();
 }
 
 function constantTimeEquals(a: string, b: string): boolean {
@@ -17,7 +28,7 @@ function constantTimeEquals(a: string, b: string): boolean {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
-async function readJsonBody(req: VercelRequest): Promise<unknown> {
+async function readJsonBody(req: RequestWithBody): Promise<unknown> {
   if (req.body && typeof req.body === 'object') {
     return req.body;
   }
@@ -50,33 +61,31 @@ async function readJsonBody(req: VercelRequest): Promise<unknown> {
   });
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-
+export default async function handler(req: RequestWithBody, res: ServerResponse): Promise<void> {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
-    res.status(405).json({ valid: false });
+    sendJson(res, 405, { valid: false });
     return;
   }
 
-  const configuredCode = (process.env.ADMIN_ROUTE_CODE || '').trim();
+  const configuredCode = normalizeSecret(process.env.ADMIN_ROUTE_CODE);
   if (!configuredCode) {
-    res.status(200).json({ valid: false });
+    console.warn('ADMIN_ROUTE_CODE environment variable is not set.');
+    sendJson(res, 200, { valid: false });
     return;
   }
 
   const body = await readJsonBody(req);
   const slug =
     body && typeof body === 'object' && 'slug' in body && typeof (body as { slug: unknown }).slug === 'string'
-      ? (body as { slug: string }).slug.trim()
+      ? (body as { slug: string }).slug.trim().replace(/^\/+|\/+$/g, '')
       : '';
 
   if (!slug || slug.length > 128 || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
-    res.status(200).json({ valid: false });
+    sendJson(res, 200, { valid: false });
     return;
   }
 
   const valid = constantTimeEquals(slug, configuredCode);
-  res.status(200).json({ valid });
+  sendJson(res, 200, { valid });
 }

@@ -13,6 +13,14 @@ const isProduction = process.env.NODE_ENV === 'production';
 const TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
 const EPHEMERAL_SIGNING_SECRET = crypto.randomBytes(32).toString('hex');
 
+function normalizeSecret(raw: string | undefined): string {
+  return (raw || '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .replace(/^\/+|\/+$/g, '')
+    .trim();
+}
+
 function constantTimeEquals(a: string, b: string): boolean {
   const hashA = crypto.createHash('sha256').update(a, 'utf8').digest();
   const hashB = crypto.createHash('sha256').update(b, 'utf8').digest();
@@ -20,7 +28,7 @@ function constantTimeEquals(a: string, b: string): boolean {
 }
 
 function getSigningSecret(): string {
-  const envSecret = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PIN || '';
+  const envSecret = normalizeSecret(process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PIN);
   if (envSecret) {
     return crypto.createHash('sha256').update(envSecret, 'utf8').digest('hex');
   }
@@ -47,7 +55,7 @@ async function createApp() {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
 
-    const configuredCode = (process.env.ADMIN_ROUTE_CODE || '').trim();
+    const configuredCode = normalizeSecret(process.env.ADMIN_ROUTE_CODE);
     if (!configuredCode) {
       res.status(200).json({ valid: false });
       return;
@@ -55,7 +63,7 @@ async function createApp() {
 
     const slug =
       req.body && typeof req.body === 'object' && typeof req.body.slug === 'string'
-        ? req.body.slug.trim()
+        ? req.body.slug.trim().replace(/^\/+|\/+$/g, '')
         : '';
 
     if (!slug || slug.length > 128 || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
@@ -71,7 +79,7 @@ async function createApp() {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
 
-    const configuredPin = (process.env.ADMIN_PIN || '').trim();
+    const configuredPin = normalizeSecret(process.env.ADMIN_PIN);
     if (!configuredPin) {
       res.status(503).json({
         valid: false,
