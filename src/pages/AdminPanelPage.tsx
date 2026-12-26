@@ -197,9 +197,29 @@ export function AdminPanelPage() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
-      setDbAuthError(
-        error instanceof Error ? error.message : 'Database connection failed.'
-      );
+      const code =
+        error && typeof error === 'object' && 'code' in error && typeof (error as { code: unknown }).code === 'string'
+          ? (error as { code: string }).code
+          : '';
+      const host = window.location.hostname;
+
+      if (code === 'auth/unauthorized-domain') {
+        setDbAuthError(
+          `Domain "${host}" is not authorized in Firebase Authentication yet. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setDbAuthError(
+          'Browser blocked the sign-in popup. Please allow popups for this site and click Connect Database again.'
+        );
+      } else if (code === 'auth/popup-closed-by-user') {
+        setDbAuthError('Sign-in popup was closed before completing authentication.');
+      } else if (code === 'auth/network-request-failed') {
+        setDbAuthError('Network error while contacting Firebase. Check your connection or ad blocker.');
+      } else {
+        setDbAuthError(
+          error instanceof Error ? error.message : 'Database connection failed.'
+        );
+      }
     } finally {
       setConnectingDb(false);
     }
