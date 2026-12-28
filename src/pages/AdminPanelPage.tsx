@@ -37,6 +37,7 @@ import { COPY } from '../lib/site';
 const EVENT_LABELS: Record<AnalyticsEventType, string> = {
   page_view: 'Page view',
   download_standard: 'Standard download (javator-setup.exe)',
+  download_modder: 'Modder Edition download (javator-modder-setup.exe)',
   download_enterprise: 'Enterprise download (javator-enterprise-setup.exe)',
   enterprise_unlock: 'Enterprise code verified',
 };
@@ -463,7 +464,7 @@ export function AdminPanelPage() {
 
         {/* Overview KPI Row */}
         <section aria-label="Traffic and download metrics">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div className="rounded-xl border border-neutral-200 bg-white p-5">
               <p className="text-xs font-medium text-neutral-500">Page views</p>
               <p className="mt-2 font-display text-3xl font-bold tracking-tight text-neutral-900 tabular-nums">
@@ -476,6 +477,13 @@ export function AdminPanelPage() {
                 {summary ? summary.standardDownloads.toLocaleString() : '—'}
               </p>
               <p className="mt-1 font-mono text-[11px] text-neutral-500">javator-setup.exe</p>
+            </div>
+            <div className="rounded-xl border border-neutral-200 bg-white p-5">
+              <p className="text-xs font-medium text-neutral-500">Modder downloads</p>
+              <p className="mt-2 font-display text-3xl font-bold tracking-tight text-neutral-900 tabular-nums">
+                {summary ? summary.modderDownloads.toLocaleString() : '—'}
+              </p>
+              <p className="mt-1 font-mono text-[11px] text-neutral-500">javator-modder-setup.exe</p>
             </div>
             <div className="rounded-xl border border-neutral-200 bg-white p-5">
               <p className="text-xs font-medium text-neutral-500">Enterprise downloads</p>

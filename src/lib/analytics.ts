@@ -17,9 +17,10 @@ export type AnalyticsEventType =
   | 'page_view'
   | 'download_standard'
   | 'download_enterprise'
+  | 'download_modder'
   | 'enterprise_unlock';
 
-export type TrackablePage = '/' | '/what-is-javator' | '/documentation' | '/enterprise';
+export type TrackablePage = '/' | '/what-is-javator' | '/documentation' | '/modder' | '/enterprise';
 
 export interface AnalyticsEventRecord {
   id: string;
@@ -32,6 +33,7 @@ export interface AnalyticsSummary {
   pageViews: number;
   standardDownloads: number;
   enterpriseDownloads: number;
+  modderDownloads: number;
   enterpriseUnlocks: number;
 }
 
@@ -79,10 +81,11 @@ export function trackPageViewOncePerSession(page: TrackablePage): void {
 export async function fetchAnalyticsSummary(): Promise<AnalyticsSummary> {
   const colRef = collection(db, COLLECTION_NAME);
   try {
-    const [viewsSnap, standardSnap, enterpriseSnap, unlocksSnap] = await Promise.all([
+    const [viewsSnap, standardSnap, enterpriseSnap, modderSnap, unlocksSnap] = await Promise.all([
       getCountFromServer(query(colRef, where('eventType', '==', 'page_view'))),
       getCountFromServer(query(colRef, where('eventType', '==', 'download_standard'))),
       getCountFromServer(query(colRef, where('eventType', '==', 'download_enterprise'))),
+      getCountFromServer(query(colRef, where('eventType', '==', 'download_modder'))),
       getCountFromServer(query(colRef, where('eventType', '==', 'enterprise_unlock'))),
     ]);
 
@@ -90,6 +93,7 @@ export async function fetchAnalyticsSummary(): Promise<AnalyticsSummary> {
       pageViews: viewsSnap.data().count,
       standardDownloads: standardSnap.data().count,
       enterpriseDownloads: enterpriseSnap.data().count,
+      modderDownloads: modderSnap.data().count,
       enterpriseUnlocks: unlocksSnap.data().count,
     };
   } catch (error) {

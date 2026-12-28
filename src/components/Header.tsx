@@ -44,7 +44,7 @@ export function Header({ currentRoute, activeSection, onNavigate }: HeaderProps)
         {/* Zone 2: Concise single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-7 md:flex"
+          className="hidden items-center gap-6 lg:flex"
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href, item.sectionId);
@@ -84,7 +84,7 @@ export function Header({ currentRoute, activeSection, onNavigate }: HeaderProps)
               e.preventDefault();
               handleNavClick('/documentation', 'downloads');
             }}
-            className="hidden rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-orange-600 md:inline-flex whitespace-nowrap shrink-0"
+            className="hidden rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-orange-600 lg:inline-flex whitespace-nowrap shrink-0"
           >
             Get Javator
           </a>
@@ -95,7 +95,7 @@ export function Header({ currentRoute, activeSection, onNavigate }: HeaderProps)
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-neutral-800 transition-colors duration-150 hover:bg-neutral-100 md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-neutral-800 transition-colors duration-150 hover:bg-neutral-100 lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -107,7 +107,7 @@ export function Header({ currentRoute, activeSection, onNavigate }: HeaderProps)
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="border-b border-neutral-200 bg-white px-6 py-4 md:hidden"
+          className="border-b border-neutral-200 bg-white px-6 py-4 lg:hidden"
         >
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {

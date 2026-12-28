@@ -64,10 +64,10 @@ service cloud.firestore {
         && data.keys().hasOnly(['eventType', 'page', 'createdAt'])
         && data.eventType is string
         && data.eventType.size() <= 40
-        && data.eventType in ['page_view', 'download_standard', 'download_enterprise', 'enterprise_unlock']
+        && data.eventType in ['page_view', 'download_standard', 'download_enterprise', 'download_modder', 'enterprise_unlock']
         && data.page is string
         && data.page.size() <= 40
-        && data.page in ['/', '/what-is-javator', '/documentation', '/enterprise']
+        && data.page in ['/', '/what-is-javator', '/documentation', '/modder', '/enterprise']
         && data.createdAt is timestamp
         && data.createdAt == request.time;
     }

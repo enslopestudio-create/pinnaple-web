@@ -13,6 +13,7 @@ import { DocumentationPage } from './pages/DocumentationPage';
 import { EnterpriseDownloadPage } from './pages/EnterpriseDownloadPage';
 import { HomePage } from './pages/HomePage';
 import { JavatorPage } from './pages/JavatorPage';
+import { ModderEditionPage } from './pages/ModderEditionPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 interface EnterpriseSession {
@@ -68,6 +69,9 @@ function resolveLocation(): RouteMatch {
   if (path === '/downloads' || path === '/download') {
     return { kind: 'public', route: '/documentation', sectionId: 'downloads' };
   }
+  if (path === '/modder' || path === '/modder-edition') {
+    return { kind: 'public', route: '/modder', sectionId: hash };
+  }
   if (path === '/enterprise') {
     return { kind: 'public', route: '/enterprise', sectionId: hash };
   }
@@ -79,6 +83,7 @@ const PAGE_TITLES: Record<PageRoute, string> = {
   '/': `${COPY.brandDomain} — Javator & Documentation`,
   '/what-is-javator': `What is Javator — ${COPY.brandDomain}`,
   '/documentation': `Documentation & Downloads — ${COPY.brandDomain}`,
+  '/modder': `Javator Modder Edition — ${COPY.brandDomain}`,
   '/enterprise': `Enterprise Download — ${COPY.brandDomain}`,
 };
 
@@ -221,6 +226,9 @@ export default function App() {
         )}
         {match.route === '/documentation' && (
           <DocumentationPage onNavigate={handleNavigate} />
+        )}
+        {match.route === '/modder' && (
+          <ModderEditionPage onNavigate={handleNavigate} />
         )}
         {match.route === '/enterprise' && (
           <EnterpriseDownloadPage

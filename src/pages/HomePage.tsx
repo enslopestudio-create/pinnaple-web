@@ -203,9 +203,9 @@ export function HomePage({ onNavigate, onEnterpriseUnlock }: HomePageProps) {
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-12">
+          <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
             {/* Primary project: Javator */}
-            <article className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-8 md:col-span-7">
+            <article className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-8">
               <div>
                 <div className="flex items-center gap-4">
                   <BrandImage
@@ -219,17 +219,17 @@ export function HomePage({ onNavigate, onEnterpriseUnlock }: HomePageProps) {
                       Javator
                     </h3>
                     <p className="mt-0.5 text-sm text-neutral-500">
-                      Runtime &amp; OpenGL patch · First project
+                      Runtime &amp; OpenGL patch
                     </p>
                   </div>
                 </div>
 
-                <p className="mt-6 max-w-[58ch] text-[15px] leading-[1.7] text-neutral-600">
-                  Run OpenGL-based games and applications written in Java with specialized compilation optimizations and hardware acceleration tuned for game development.
+                <p className="mt-6 text-[15px] leading-[1.7] text-neutral-600">
+                  Run OpenGL-based games and applications written in Java with specialized compilation optimizations and hardware acceleration.
                 </p>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-neutral-100 pt-5">
+              <div className="mt-8 flex flex-wrap items-center gap-5 border-t border-neutral-100 pt-5">
                 <a
                   href="/what-is-javator"
                   onClick={(e) => {
@@ -249,13 +249,54 @@ export function HomePage({ onNavigate, onEnterpriseUnlock }: HomePageProps) {
                   }}
                   className="text-sm font-medium text-neutral-600 transition-colors duration-150 hover:text-neutral-900 whitespace-nowrap"
                 >
-                  Download for Windows
+                  Download
+                </a>
+              </div>
+            </article>
+
+            {/* Modder Edition */}
+            <article className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-8">
+              <div>
+                <div className="flex items-center gap-4">
+                  <BrandImage
+                    src={ASSETS.javatorModderLogo}
+                    alt="Javator Modder Edition logo"
+                    fallbackLabel="Modder"
+                    accent="green"
+                    className="h-14 w-14 object-contain mix-blend-multiply shrink-0"
+                  />
+                  <div>
+                    <h3 className="font-display text-xl font-semibold tracking-tight text-neutral-900">
+                      Modder Edition
+                    </h3>
+                    <p className="mt-0.5 text-sm text-neutral-500">
+                      Windows build
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-6 text-[15px] leading-[1.7] text-neutral-600">
+                  {COPY.whatIsModder}
+                </p>
+              </div>
+
+              <div className="mt-8 border-t border-neutral-100 pt-5">
+                <a
+                  href="/modder"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/modder');
+                  }}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-800 transition-colors duration-150 hover:text-emerald-950 whitespace-nowrap"
+                >
+                  <span>Download Modder Edition</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
             </article>
 
             {/* Companion: JTAR Archive */}
-            <article className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-8 md:col-span-5">
+            <article className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-8">
               <div>
                 <div className="flex items-center gap-4">
                   <BrandImage
@@ -276,7 +317,7 @@ export function HomePage({ onNavigate, onEnterpriseUnlock }: HomePageProps) {
                 </div>
 
                 <p className="mt-6 text-[15px] leading-[1.7] text-neutral-600">
-                  The companion archive format for packaging and organizing Javator assets, patches, and runtime builds alongside the main Windows installer.
+                  The companion archive format for packaging and organizing Javator assets, patches, and runtime builds alongside the main installer.
                 </p>
               </div>
 

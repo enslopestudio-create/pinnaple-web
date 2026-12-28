@@ -1,9 +1,10 @@
-export type PageRoute = '/' | '/what-is-javator' | '/documentation' | '/enterprise';
+export type PageRoute = '/' | '/what-is-javator' | '/documentation' | '/modder' | '/enterprise';
 
 export const ASSETS = {
   pinnapleLogo: '/assets/aistudio/WhatsApp_Image_2026-12-25_at_12.57.40_8a3ece31.jpeg',
   javatorLogo: '/assets/aistudio/javator_06b34186.png',
   javatorEnterpriseLogo: '/assets/aistudio/WhatsApp_Image_2026-12-26_at_20.30.50_376c318d.jpeg',
+  javatorModderLogo: '/assets/aistudio/WhatsApp_Image_2026-12-28_at_11.45.16_2c419a7a.jpeg',
   jtarLogo: '/assets/aistudio/jtar_325f9f4b.png',
 } as const;
 
@@ -23,6 +24,14 @@ export const ENTERPRISE_INSTALLER = {
   channel: 'Enterprise',
 } as const;
 
+export const MODDER_INSTALLER = {
+  filename: 'javator-modder-setup.exe',
+  downloadUrl: '/storage/javator-modder-setup.exe',
+  storagePath: 'public/storage/javator-modder-setup.exe',
+  platform: 'Windows (x86_64)',
+  channel: 'Modder Edition',
+} as const;
+
 export const COPY = {
   brandDomain: 'pinapple.company',
   companyName: 'pinnaple-dev',
@@ -33,6 +42,8 @@ export const COPY = {
     'Javator is a tool for running OpenGL-based games or applications written in the Java programming language. It features specialized compilation optimizations designed to enhance performance for Java-based game development, leveraging OpenGL hardware acceleration. To ensure a smooth experience, please download the Javator patch via the "Downloads and Documentation" section.',
   whatIsEnterprise:
     'What do you get with Javator Enterprise? It includes features for Javator 3D games.',
+  whatIsModder:
+    'Javator Modder Edition is a dedicated Windows build of Javator distributed directly as javator-modder-setup.exe.',
   installDocumentation:
     'Open the documentation, go to the download section, select "Download Javator for Windows," download the file, open it, and then follow the download wizard.',
 } as const;
@@ -48,6 +59,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'What is Javator', href: '/what-is-javator' },
   { label: 'Documentation', href: '/documentation' },
   { label: 'Downloads', href: '/documentation', sectionId: 'downloads' },
+  { label: 'Modder Edition', href: '/modder' },
   { label: 'Enterprise Code', href: '/enterprise' },
 ];
 

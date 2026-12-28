@@ -5,7 +5,7 @@ interface BrandImageProps {
   alt: string;
   fallbackLabel: string;
   className?: string;
-  accent?: 'orange' | 'blue' | 'purple';
+  accent?: 'orange' | 'blue' | 'purple' | 'green';
 }
 
 export function BrandImage({
@@ -23,7 +23,9 @@ export function BrandImage({
         ? 'bg-sky-50 text-sky-800 border-sky-200'
         : accent === 'purple'
           ? 'bg-purple-50 text-purple-900 border-purple-200'
-          : 'bg-orange-50 text-orange-800 border-orange-200';
+          : accent === 'green'
+            ? 'bg-lime-50 text-green-900 border-green-200'
+            : 'bg-orange-50 text-orange-800 border-orange-200';
     return (
       <div
         role="img"

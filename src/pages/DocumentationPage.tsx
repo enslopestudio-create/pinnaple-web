@@ -2,7 +2,15 @@ import { useState } from 'react';
 import { Check, Copy, Download, Info } from 'lucide-react';
 import { BrandImage } from '../components/BrandImage';
 import { trackEvent } from '../lib/analytics';
-import { ASSETS, COPY, ENTERPRISE_INSTALLER, INSTALLER, INSTALL_STEPS, type PageRoute } from '../lib/site';
+import {
+  ASSETS,
+  COPY,
+  ENTERPRISE_INSTALLER,
+  INSTALLER,
+  INSTALL_STEPS,
+  MODDER_INSTALLER,
+  type PageRoute,
+} from '../lib/site';
 
 interface DocumentationPageProps {
   onNavigate?: (route: PageRoute, sectionId?: string) => void;
@@ -12,6 +20,7 @@ const TOC_ITEMS = [
   { id: 'overview', label: 'Overview' },
   { id: 'downloads', label: 'Downloads' },
   { id: 'installation', label: 'Installation Guide' },
+  { id: 'modder', label: 'Modder Edition' },
   { id: 'enterprise', label: 'Javator Enterprise' },
   { id: 'jtar', label: 'JTAR Archive' },
   { id: 'storage-path', label: 'Deployment Storage' },
@@ -231,6 +240,46 @@ export function DocumentationPage({ onNavigate }: DocumentationPageProps) {
             </ol>
           </section>
 
+          {/* Javator Modder Edition Section */}
+          <section
+            id="modder"
+            className="scroll-mt-24 border-t border-neutral-200 py-14"
+          >
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+              <BrandImage
+                src={ASSETS.javatorModderLogo}
+                alt="Javator Modder Edition logo"
+                fallbackLabel="Modder"
+                accent="green"
+                className="h-24 w-24 object-contain mix-blend-multiply shrink-0"
+              />
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-neutral-900">
+                  Javator Modder Edition
+                </h2>
+                <p className="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-neutral-600">
+                  {COPY.whatIsModder}
+                </p>
+                <p className="mt-3 text-sm text-neutral-500">
+                  Visit the{' '}
+                  <a
+                    href="/modder"
+                    onClick={(e) => {
+                      if (onNavigate) {
+                        e.preventDefault();
+                        onNavigate('/modder');
+                      }
+                    }}
+                    className="font-medium text-emerald-800 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-950"
+                  >
+                    Modder Edition download page
+                  </a>{' '}
+                  to download <span className="font-mono text-xs text-neutral-800">{MODDER_INSTALLER.filename}</span>.
+                </p>
+              </div>
+            </div>
+          </section>
+
           {/* Javator Enterprise Section */}
           <section
             id="enterprise"
@@ -301,16 +350,16 @@ export function DocumentationPage({ onNavigate }: DocumentationPageProps) {
             className="scroll-mt-24 border-t border-neutral-200 py-14"
           >
             <h2 className="font-display text-xl font-bold tracking-tight text-neutral-900">
-              Deployment Storage (Cloudflare Pages)
+              Deployment Storage (Cloudflare Workers)
             </h2>
             <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-neutral-600">
-              Place both Windows installer executables inside{' '}
+              Place all Windows installer executables inside{' '}
               <span className="font-mono text-xs text-neutral-900">public/storage/</span>{' '}
               at the exact paths below:
             </p>
 
             <div className="mt-4 space-y-3">
-              {[INSTALLER.storagePath, ENTERPRISE_INSTALLER.storagePath].map((storagePath) => {
+              {[INSTALLER.storagePath, MODDER_INSTALLER.storagePath, ENTERPRISE_INSTALLER.storagePath].map((storagePath) => {
                 const isCopied = copiedPath === storagePath;
                 return (
                   <div

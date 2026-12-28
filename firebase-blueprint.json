@@ -54,12 +54,12 @@
       "properties": {
         "eventType": {
           "type": "string",
-          "enum": ["page_view", "download_standard", "download_enterprise", "enterprise_unlock"],
+          "enum": ["page_view", "download_standard", "download_enterprise", "download_modder", "enterprise_unlock"],
           "description": "Type of tracked user interaction."
         },
         "page": {
           "type": "string",
-          "enum": ["/", "/what-is-javator", "/documentation", "/enterprise"],
+          "enum": ["/", "/what-is-javator", "/documentation", "/modder", "/enterprise"],
           "description": "Public route path where the event occurred."
         },
         "createdAt": {

@@ -8,10 +8,16 @@ Place the Windows installer executables inside this folder with the exact filena
    ```
    Served at: `/storage/javator-setup.exe`
 
-2. Enterprise Javator installer (unlocked by a valid registered Enterprise code):
+2. Javator Modder Edition installer:
+   ```
+   public/storage/javator-modder-setup.exe
+   ```
+   Served at: `/storage/javator-modder-setup.exe`
+
+3. Enterprise Javator installer (unlocked by a valid registered Enterprise code):
    ```
    public/storage/javator-enterprise-setup.exe
    ```
    Served at: `/storage/javator-enterprise-setup.exe`
 
-Both files are served with `Content-Disposition: attachment` headers on Cloudflare Pages and in the local server.
+All files are served with `Content-Disposition: attachment` headers on Cloudflare Workers and in the local server.
