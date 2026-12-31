@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://pinnaple-web.markidsbrothers.workers.dev/sitemap.xml
